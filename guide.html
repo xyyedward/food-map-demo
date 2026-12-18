@@ -1,0 +1,175 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#f2f2f7">
+<title>吃什么 · 使用手册</title>
+<style>
+  :root {
+    --bg: #f2f2f7; --card: #fff; --ink: #1c1c1e; --label2: #6c6c70; --label3: #8e8e93;
+    --brand: #025394; --line: rgba(60,60,67,.1); --fill: #f2f2f7; --green: #0a7a3d; --amber: #8a5a00;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 44px; }
+  .eyebrow { margin: 0 0 6px; font-size: 13px; letter-spacing: .14em; color: var(--brand); font-weight: 600; }
+  h1 { margin: 0; font-size: 34px; line-height: 1.2; letter-spacing: -.02em; font-weight: 800; }
+  .lead { margin: 12px 0 0; color: var(--label2); font-size: 16px; }
+  .cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 8px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px;
+    border-radius: 12px; text-decoration: none; font-weight: 600; font-size: 16px;
+    background: var(--brand); color: #fff; border: 1px solid transparent; cursor: pointer;
+  }
+  .btn.ghost { background: #fff; color: var(--brand); border-color: var(--line); }
+  .btn.wide { width: 100%; }
+  .tiny { margin: 8px 0 0; font-size: 13px; color: var(--label3); }
+  .shot-wrap { margin: 20px 0 0; text-align: center; }
+  .shot {
+    width: min(240px, 62vw); display: block; margin: 0 auto; border-radius: 22px;
+    border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.10); background: #fff;
+  }
+  .shot-cap { margin: 8px 0 0; font-size: 12px; color: var(--label3); }
+  section { margin-top: 14px; }
+  .card { background: var(--card); border-radius: 16px; padding: 18px 16px; }
+  h2 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.01em; }
+  h3 { margin: 16px 0 4px; font-size: 16px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--label2); }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .steps li { position: relative; padding: 0 0 16px 42px; counter-increment: step; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px;
+    border-radius: 999px; background: var(--brand); color: #fff; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .steps b { display: block; font-size: 16px; }
+  .steps span { color: var(--label2); font-size: 15px; }
+  dl { margin: 0; }
+  dt { margin-top: 14px; font-weight: 600; font-size: 16px; }
+  dt:first-child { margin-top: 0; }
+  dd { margin: 3px 0 0; color: var(--label2); font-size: 15px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; }
+  .fact { background: var(--fill); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .fact b { display: block; font-size: 20px; color: var(--brand); }
+  .fact span { font-size: 12px; color: var(--label2); }
+  details { border-top: 1px solid var(--line); padding: 12px 0; }
+  details:first-of-type { border-top: 0; padding-top: 0; }
+  details:last-of-type { padding-bottom: 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 16px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "＋"; color: var(--label3); float: right; font-weight: 400; }
+  details[open] summary::after { content: "－"; }
+  details p { margin: 8px 0 0; color: var(--label2); font-size: 15px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.green { background: #e6f4ea; color: var(--green); }
+  .pill.amber { background: #fdf2dc; color: var(--amber); }
+  .trial { background: #eef4fb; }
+  .trial h2 { color: var(--brand); }
+  .final { text-align: center; margin-top: 18px; }
+  .final p { font-size: 14px; color: var(--label2); }
+  footer { margin-top: 26px; text-align: center; font-size: 12px; color: var(--label3); }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">FOOD MAP · 使用手册</p>
+    <h1>下一餐吃什么，<br>让上一餐告诉你。</h1>
+    <p class="lead">“吃什么”是一个会记住你每一餐的小工具：记录你吃了什么，它就越来越知道下一顿该给你推什么。不是查菜单，是帮你做决定。</p>
+    <div class="cta">
+      <a class="btn" href="https://xyyedward.github.io/food-map-demo/">现在就用 →</a>
+      <a class="btn ghost" href="feedback.html">给我反馈</a>
+    </div>
+    <p class="tiny">手机浏览器打开最好；首次进入约 1~2 秒加载门头照。建议用同一个浏览器、不要开无痕模式。</p>
+    <div class="shot-wrap">
+      <img class="shot" src="https://cdn.jsdmirror.com/gh/xyyedward/food-map-demo@main/guide-assets/home.png" alt="吃什么首页" onerror="this.style.display='none'">
+      <p class="shot-cap">首页：一张主推 + 三个备选</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>它是什么</h2>
+      <p>打开就回答一个问题：<b>这一顿吃什么？</b></p>
+      <p class="muted">它不让你先翻 20 个档口、187 道菜，而是直接给一张主推卡和三个不同理由的备选；你可以点“就吃它”，也可以换一批。你每记录一餐，它就多了解你一分。</p>
+      <div class="facts">
+        <div class="fact"><b>20</b><span>个档口</span></div>
+        <div class="fact"><b>187</b><span>道菜</span></div>
+        <div class="fact"><b>2 天</b><span>试试看</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>30 秒上手</h2>
+      <ol class="steps">
+        <li><b>先选 3 样口味</b><span>辣度、主食、预算——30 秒，其他都可以跳过。</span></li>
+        <li><b>到饭点，看一眼首页</b><span>不想吃主推就点“换一批”，或从下面三张卡片（稳妥 / 换口味 / 清淡点）里挑一个。</span></li>
+        <li><b>决定了就点“就吃它”</b><span>这一餐会自动记下来。点了别的店、或者吃了食堂以外的，也没关系，点“都不想吃，直接记一餐”。</span></li>
+        <li><b>吃完说一句“准 / 不准”</b><span>想换菜、加张照片、写一句话，点“改一下”；记录都在“我的”里。</span></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>界面里都有什么</h2>
+      <dl>
+        <dt>今天推荐</dt>
+        <dd>今天的主推：一份带分数的菜，下面写着为什么推它（比如“上一顿吃了热干面，这顿换个小吃”）。</dd>
+        <dt>换一批</dt>
+        <dd>不喜欢就换；被换掉的菜这轮不会马上回来。</dd>
+        <dt>这顿想怎么吃？（可选）</dt>
+        <dd>想暖胃 / 想清爽 / 想解馋 / 随便吃。不选也没关系，选了更准。</dd>
+        <dt>模式（右上角）</dt>
+        <dd>正常 / 增肌 / 减肥 / 生理期。增肌偏向高蛋白和主食，减肥偏向清淡不油炸，生理期偏向暖胃不辣；平时放“正常”就好。</dd>
+        <dt>我的（我的地图）</dt>
+        <dd>本周小结（记了几顿、花了多少、常吃 Top3）、按时间 / 按地区看、列表 / 地图两种视图、口味设置、试用反馈与导出。</dd>
+        <dt>排行榜</dt>
+        <dd>按菜品排名，至少 2 条评价才上榜。是新学长的“避雷/安利榜”，不是档口榜。</dd>
+        <dt>地图</dt>
+        <dd>东区食堂一楼 20 个档口点位，点卡片高亮点位；往下拉可看全部档口。</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>关于记录</h2>
+      <p>“就吃它”= 记下这一餐（哪怕你后来又改了主意）。所以：</p>
+      <p class="muted">吃了别的 👉 在“我的 → 今天这餐”点进去改；<br>食堂外的 👉 在“记一餐”里手填菜名，会标“待收录”；<br>没拍照 👉 完全没问题，照片只是建议。</p>
+      <p class="muted">所有记录都只存在你这台手机的浏览器里，不上传服务器。换手机、清缓存、开无痕都会丢，所以试用期间请固定用同一个浏览器。</p>
+    </section>
+
+    <section class="card trial">
+      <h2>帮我试用 2 天</h2>
+      <p>试 3～5 顿（尽量覆盖午饭 + 晚饭 + 第二天午饭）：</p>
+      <p class="muted">① 饭点前打开看一眼；② 跟着推荐点“就吃它”，或用“换一批”；③ 吃完点“准 / 不准”；④ 最后到“我的 → 试用反馈与导出”，把数据复制/下载发给我。</p>
+      <p><b>有想法？</b>任何时候点下面的反馈，20 秒写完；或者直接把导出数据发我微信。</p>
+      <a class="btn wide" href="feedback.html" style="margin-top:12px">去填反馈（20 秒）</a>
+    </section>
+
+    <section class="card">
+      <h2>常见问题</h2>
+      <details><summary>换手机 / 清缓存会怎样？</summary><p>记录只在当前浏览器里，不会自动同步。换设备、清缓存或开无痕模式后，之前的记录会看不到，需要重新开始。</p></details>
+      <details><summary>为什么有时候图片慢？</summary><p>门头照在第一次打开时加载，约 1~2 秒；之后会被浏览器缓存。入口页很小，没加载完也先能看文字。</p></details>
+      <details><summary>食堂以外的菜能记吗？</summary><p>可以。在“记一餐”里手填菜名，标记为“待收录”，之后会进入菜品库。</p></details>
+      <details><summary>我的数据会被上传吗？</summary><p>逛和记录都只在你的浏览器里。只有你主动点“提交反馈”时，那段反馈文字会发到作者的临时收集通道（不含你的餐记录，除非你自己复制导出数据发给作者）。</p></details>
+      <details><summary>这是正式版吗？</summary><p>不是，是试用版。当前只有东区食堂一楼的数据；回忆册、换校区、全数据库还记得更久等，后面再长出来。</p></details>
+    </section>
+
+    <div class="final">
+      <a class="btn" href="https://xyyedward.github.io/food-map-demo/">现在打开，告诉我下一顿吃什么 →</a>
+      <p>“吃什么”是课间的一小时，也是你每天都要面对的 3 个决定之一。</p>
+    </div>
+  </main>
+
+  <footer>吃什么 · 校园美食地图 v3 试用版 · 2026-12 · 东区食堂一楼</footer>
+</div>
+</body>
+</html>
