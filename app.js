@@ -126,6 +126,10 @@
     const m = String(p).match(/^(\d+(?:\.\d+)?)$/);
     return m ? Number(m[1]) : null;
   }
+  function priceText(p) {
+    const t = String(p);
+    return /元|时价|称重|另加|加料/.test(t) ? t : '¥' + t;
+  }
 
   /* ---------- 时间 / 营业 / 时段 ---------- */
   function nowDate() {
@@ -1152,7 +1156,7 @@
       <main style="padding-bottom:140px">
         <div class="page-head">
           <h1 data-testid="dish-name">${esc(dish.name)}</h1>
-          <p class="sub">${esc(stall.name)} · 窗口 ${esc(stall.no)} · ¥${esc(dish.rawPrice)}</p>
+          <p class="sub">${esc(stall.name)} · 窗口 ${esc(stall.no)} · ${esc(priceText(dish.rawPrice))}</p>
           <div class="score-line">
             ${s.n >= 2 ? `<span class="big">${one(s.bayes)}</span><span class="of">/ 4</span><span class="pill-score t${s.tier} tier">${TIER[s.tier]}</span>` : `<span class="big" style="color:var(--label-3)">—</span><span class="of">评价不足，快来打分</span>`}
             <span class="n">${s.n} 人评过</span>
@@ -2155,7 +2159,7 @@
       const seed = [
         makeMealFromItems([itemOf(candByKey.get('s11|热干面'))], { slot: '晚餐', source: 'demo-seed', place: '东区食堂一楼' }),
         makeMealFromItems([itemOf(candByKey.get('s16|招牌鲜肉小笼包'))], { slot: '午餐', source: 'demo-seed', place: '东区食堂一楼' }),
-        makeMealFromItems([itemOf(candByKey.get('s9|鸡蛋灌饼'))], { slot: '早餐', source: 'demo-seed', place: '东区食堂一楼' }),
+        makeMealFromItems([itemOf(candByKey.get('s9|鸡蛋灌饼+生菜+土豆丝'))], { slot: '早餐', source: 'demo-seed', place: '东区食堂一楼' }),
       ];
       seed[0].at = localISO(mkAt(-1, 18, 20));
       seed[1].at = localISO(mkAt(-2, 12, 10));
