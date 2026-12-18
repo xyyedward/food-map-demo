@@ -1,0 +1,189 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#f2f2f7">
+<title>给我反馈 · 吃什么</title>
+<style>
+  :root { --bg:#f2f2f7; --card:#fff; --ink:#1c1c1e; --label2:#6c6c70; --label3:#8e8e93; --brand:#025394; --line:rgba(60,60,67,.1); --fill:#f2f2f7; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 22px 16px 44px; }
+  .back { font-size: 14px; text-decoration: none; color: var(--brand); }
+  h1 { margin: 8px 0 0; font-size: 30px; letter-spacing: -.02em; line-height: 1.25; }
+  .sub { margin: 8px 0 0; color: var(--label2); font-size: 15px; }
+  .card { background: var(--card); border-radius: 16px; padding: 18px 16px; margin-top: 16px; }
+  h2 { margin: 0 0 6px; font-size: 15px; color: var(--label2); font-weight: 600; }
+  .req { color: var(--label3); font-weight: 400; }
+  input[type=text] { width: 100%; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--fill); font-size: 16px; color: var(--ink); outline: none; }
+  input[type=text]:focus, textarea:focus { border-color: var(--brand); background: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--fill); border: 1px solid var(--line); font-size: 14px; color: var(--ink); cursor: pointer; }
+  .chip input:checked + span { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  textarea { display: block; width: 100%; min-height: 92px; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--fill); font-size: 16px; color: var(--ink); resize: vertical; outline: none; font-family: inherit; }
+  .hint { margin: 6px 0 0; font-size: 12px; color: var(--label3); }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 10px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; background: var(--brand); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn.ghost { background: #fff; color: var(--brand); border-color: var(--line); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .status { margin: 12px 0 0; font-size: 14px; min-height: 20px; color: var(--label2); }
+  .status.ok { color: #0a7a3d; }
+  .status.err { color: #b3261e; }
+  .out { margin-top: 10px; }
+  .out textarea { min-height: 180px; font-size: 13px; line-height: 1.5; }
+  .foot { margin-top: 18px; font-size: 12px; color: var(--label3); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="guide.html">← 使用手册</a>
+  <h1>用得怎么样？</h1>
+  <p class="sub">20 秒，几个选项 + 想说的话。不用登录，不会公开。</p>
+
+  <form id="f" novalidate>
+    <section class="card">
+      <h2>怎么称呼你（可选）</h2>
+      <input type="text" id="q-name" maxlength="30" placeholder="昵称 / 名字，方便我回访">
+    </section>
+
+    <section class="card">
+      <h2>你试了几餐？</h2>
+      <div class="chips" data-group="meals">
+        <label class="chip"><input type="radio" name="meals" value="还没开始"><span>还没开始</span></label>
+        <label class="chip"><input type="radio" name="meals" value="1 餐"><span>1 餐</span></label>
+        <label class="chip"><input type="radio" name="meals" value="2–3 餐"><span>2–3 餐</span></label>
+        <label class="chip"><input type="radio" name="meals" value="4 餐以上"><span>4 餐以上</span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>推荐的准不准？</h2>
+      <div class="chips" data-group="acc">
+        <label class="chip"><input type="radio" name="acc" value="很准"><span>很准</span></label>
+        <label class="chip"><input type="radio" name="acc" value="有点准"><span>有点准</span></label>
+        <label class="chip"><input type="radio" name="acc" value="不太准"><span>不太准</span></label>
+        <label class="chip"><input type="radio" name="acc" value="还没试到"><span>还没试到</span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>用起来顺不顺？</h2>
+      <div class="chips" data-group="smooth">
+        <label class="chip"><input type="radio" name="smooth" value="很顺"><span>很顺</span></label>
+        <label class="chip"><input type="radio" name="smooth" value="还行"><span>还行</span></label>
+        <label class="chip"><input type="radio" name="smooth" value="有点别扭"><span>有点别扭</span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>最有用的一点 / 哪里觉得别扭</h2>
+      <textarea id="q-good" maxlength="500" placeholder="比如：首页一眼就知道吃什么；或：换了一批之后找不到刚才那个菜了"></textarea>
+      <p class="hint">随便写，越具体越好 · 最多 500 字</p>
+    </section>
+
+    <section class="card">
+      <h2>最想让我加什么？</h2>
+      <textarea id="q-wish" maxlength="300" placeholder="比如：想记录哪家店人多不多 / 想要晚上也开门 / 想让女朋友也一起用"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>还会继续用吗？</h2>
+      <div class="chips" data-group="cont">
+        <label class="chip"><input type="radio" name="cont" value="愿意"><span>愿意</span></label>
+        <label class="chip"><input type="radio" name="cont" value="看情况"><span>看情况</span></label>
+        <label class="chip"><input type="radio" name="cont" value="不太会"><span>不太会</span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>留个联系方式（可选）</h2>
+      <input type="text" id="q-contact" maxlength="50" placeholder="微信号 / 昵称都行，方便我多问两句">
+      <p class="hint">不想留可以不填。</p>
+      <button class="btn" type="submit" id="send">提交反馈</button>
+      <button class="btn ghost" type="button" id="copy">复制反馈文字（微信发给作者）</button>
+      <p class="status" id="status" role="status"></p>
+      <div class="out" id="out" hidden>
+        <textarea id="out-text" readonly></textarea>
+        <button class="btn ghost" type="button" id="copy2">复制以上文字</button>
+      </div>
+    </section>
+  </form>
+
+  <p class="foot">反馈会匿名投递到作者的临时收集通道；请不要填写敏感个人信息。</p>
+</div>
+<script>
+(function () {
+  var TOPIC = 'https://ntfy.sh/foodmap-fb-7r2v9k4x';
+  var $ = function (id) { return document.getElementById(id); };
+  var status = $('status'), out = $('out'), outText = $('out-text'), send = $('send');
+
+  function pick(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+  function buildText() {
+    var lines = ['【吃什么 · 试用反馈】'];
+    lines.push('称呼：' + ($('q-name').value.trim() || '匿名'));
+    lines.push('试了几餐：' + (pick('meals') || '未选'));
+    lines.push('准不准：' + (pick('acc') || '未选'));
+    lines.push('顺不顺：' + (pick('smooth') || '未选'));
+    lines.push('最有用 / 别扭：' + ($('q-good').value.trim() || '（没写）'));
+    lines.push('最想加：' + ($('q-wish').value.trim() || '（没写）'));
+    lines.push('还会继续用吗：' + (pick('cont') || '未选'));
+    lines.push('联系方式：' + ($('q-contact').value.trim() || '没留'));
+    var d = new Date();
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    lines.push('时间：' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()));
+    return lines.join('\n');
+  }
+  function setStatus(text, kind) {
+    status.textContent = text;
+    status.className = 'status' + (kind ? ' ' + kind : '');
+  }
+  function showOut() {
+    outText.value = buildText();
+    out.hidden = false;
+  }
+  function copyOut() {
+    var t = outText.value || buildText();
+    outText.value = t; out.hidden = false;
+    outText.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).catch(function () {});
+    }
+    setStatus(ok || navigator.clipboard ? '已复制，粘贴发给作者就行。' : '如果没复制上，长按上面的文字手动复制。', 'ok');
+  }
+
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = buildText();
+    outText.value = text; out.hidden = false;
+    send.disabled = true;
+    setStatus('发送中…');
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 12000);
+    fetch(TOPIC, { method: 'POST', body: text, signal: ctrl.signal })
+      .then(function (res) {
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setStatus('已提交，谢谢你！如果还想补充，也可以点上面复制后微信发我。', 'ok');
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        setStatus('没发出去（可能网络不通）。别急，下面文字已经生成，复制后微信发我就行。', 'err');
+      })
+      .then(function () { send.disabled = false; });
+  });
+
+  $('copy').addEventListener('click', copyOut);
+  $('copy2').addEventListener('click', copyOut);
+})();
+</script>
+</body>
+</html>
