@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:,">
 <meta name="theme-color" content="#f2f2f7">
+<link rel="icon" href="data:,">
 <title>给我反馈 · 吃什么</title>
 <style>
   :root { --bg:#f2f2f7; --card:#fff; --ink:#1c1c1e; --label2:#6c6c70; --label3:#8e8e93; --brand:#025394; --line:rgba(60,60,67,.1); --fill:#f2f2f7; }
@@ -17,7 +17,6 @@
   .sub { margin: 8px 0 0; color: var(--label2); font-size: 15px; }
   .card { background: var(--card); border-radius: 16px; padding: 18px 16px; margin-top: 16px; }
   h2 { margin: 0 0 6px; font-size: 15px; color: var(--label2); font-weight: 600; }
-  .req { color: var(--label3); font-weight: 400; }
   input[type=text] { width: 100%; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--fill); font-size: 16px; color: var(--ink); outline: none; }
   input[type=text]:focus, textarea:focus { border-color: var(--brand); background: #fff; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -29,12 +28,10 @@
   .hint { margin: 6px 0 0; font-size: 12px; color: var(--label3); }
   .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 10px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; background: var(--brand); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; }
   .btn.ghost { background: #fff; color: var(--brand); border-color: var(--line); }
-  .btn:disabled { opacity: .55; cursor: default; }
   .status { margin: 12px 0 0; font-size: 14px; min-height: 20px; color: var(--label2); }
   .status.ok { color: #0a7a3d; }
-  .status.err { color: #b3261e; }
   .out { margin-top: 10px; }
-  .out textarea { min-height: 180px; font-size: 13px; line-height: 1.5; }
+  .out textarea { min-height: 190px; font-size: 13px; line-height: 1.5; }
   .foot { margin-top: 18px; font-size: 12px; color: var(--label3); text-align: center; }
 </style>
 </head>
@@ -42,7 +39,7 @@
 <div class="wrap">
   <a class="back" href="guide.html">← 使用手册</a>
   <h1>用得怎么样？</h1>
-  <p class="sub">20 秒，几个选项 + 想说的话。不用登录，不会公开。</p>
+  <p class="sub">20 秒，几个选项 + 想说的话。填完点一下，把文字发我微信就行。</p>
 
   <form id="f" novalidate>
     <section class="card">
@@ -52,7 +49,7 @@
 
     <section class="card">
       <h2>你试了几餐？</h2>
-      <div class="chips" data-group="meals">
+      <div class="chips">
         <label class="chip"><input type="radio" name="meals" value="还没开始"><span>还没开始</span></label>
         <label class="chip"><input type="radio" name="meals" value="1 餐"><span>1 餐</span></label>
         <label class="chip"><input type="radio" name="meals" value="2–3 餐"><span>2–3 餐</span></label>
@@ -62,7 +59,7 @@
 
     <section class="card">
       <h2>推荐的准不准？</h2>
-      <div class="chips" data-group="acc">
+      <div class="chips">
         <label class="chip"><input type="radio" name="acc" value="很准"><span>很准</span></label>
         <label class="chip"><input type="radio" name="acc" value="有点准"><span>有点准</span></label>
         <label class="chip"><input type="radio" name="acc" value="不太准"><span>不太准</span></label>
@@ -72,7 +69,7 @@
 
     <section class="card">
       <h2>用起来顺不顺？</h2>
-      <div class="chips" data-group="smooth">
+      <div class="chips">
         <label class="chip"><input type="radio" name="smooth" value="很顺"><span>很顺</span></label>
         <label class="chip"><input type="radio" name="smooth" value="还行"><span>还行</span></label>
         <label class="chip"><input type="radio" name="smooth" value="有点别扭"><span>有点别扭</span></label>
@@ -92,7 +89,7 @@
 
     <section class="card">
       <h2>还会继续用吗？</h2>
-      <div class="chips" data-group="cont">
+      <div class="chips">
         <label class="chip"><input type="radio" name="cont" value="愿意"><span>愿意</span></label>
         <label class="chip"><input type="radio" name="cont" value="看情况"><span>看情况</span></label>
         <label class="chip"><input type="radio" name="cont" value="不太会"><span>不太会</span></label>
@@ -103,86 +100,71 @@
       <h2>留个联系方式（可选）</h2>
       <input type="text" id="q-contact" maxlength="50" placeholder="微信号 / 昵称都行，方便我多问两句">
       <p class="hint">不想留可以不填。</p>
-      <button class="btn" type="submit" id="send">提交反馈</button>
-      <button class="btn ghost" type="button" id="copy">复制反馈文字（微信发给作者）</button>
-      <p class="status" id="status" role="status"></p>
+      <button class="btn" type="submit" id="send">复制反馈，去微信发给作者</button>
+      <p class="status" id="status" role="status">填好后点上面的按钮，会自动复制一段文字；回到微信聊天框粘贴发送即可。</p>
       <div class="out" id="out" hidden>
         <textarea id="out-text" readonly></textarea>
-        <button class="btn ghost" type="button" id="copy2">复制以上文字</button>
+        <button class="btn ghost" type="button" id="copy2">再复制一次</button>
       </div>
     </section>
   </form>
 
-  <p class="foot">反馈会匿名投递到作者的临时收集通道；请不要填写敏感个人信息。</p>
+  <p class="foot">这个页面不会上传你的内容：文字只在本机生成，由你复制后发给作者。</p>
 </div>
 <script>
 (function () {
-  var TOPIC = 'https://ntfy.sh/foodmap-fb-7r2v9k4x';
-  var $ = function (id) { return document.getElementById(id); };
-  var status = $('status'), out = $('out'), outText = $('out-text'), send = $('send');
+  var status = document.getElementById('status');
+  var out = document.getElementById('out');
+  var outText = document.getElementById('out-text');
 
   function pick(name) {
     var el = document.querySelector('input[name="' + name + '"]:checked');
     return el ? el.value : '';
   }
+  function pad(n) { return String(n).padStart(2, '0'); }
   function buildText() {
-    var lines = ['【吃什么 · 试用反馈】'];
-    lines.push('称呼：' + ($('q-name').value.trim() || '匿名'));
-    lines.push('试了几餐：' + (pick('meals') || '未选'));
-    lines.push('准不准：' + (pick('acc') || '未选'));
-    lines.push('顺不顺：' + (pick('smooth') || '未选'));
-    lines.push('最有用 / 别扭：' + ($('q-good').value.trim() || '（没写）'));
-    lines.push('最想加：' + ($('q-wish').value.trim() || '（没写）'));
-    lines.push('还会继续用吗：' + (pick('cont') || '未选'));
-    lines.push('联系方式：' + ($('q-contact').value.trim() || '没留'));
+    var v = function (id) { return document.getElementById(id).value.trim(); };
     var d = new Date();
-    var pad = function (n) { return String(n).padStart(2, '0'); };
-    lines.push('时间：' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()));
-    return lines.join('\n');
+    return [
+      '【吃什么 · 试用反馈】',
+      '称呼：' + (v('q-name') || '匿名'),
+      '试了几餐：' + (pick('meals') || '未选'),
+      '准不准：' + (pick('acc') || '未选'),
+      '顺不顺：' + (pick('smooth') || '未选'),
+      '最有用 / 别扭：' + (v('q-good') || '（没写）'),
+      '最想加：' + (v('q-wish') || '（没写）'),
+      '还会继续用吗：' + (pick('cont') || '未选'),
+      '联系方式：' + (v('q-contact') || '没留'),
+      '时间：' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+    ].join('\n');
   }
-  function setStatus(text, kind) {
-    status.textContent = text;
-    status.className = 'status' + (kind ? ' ' + kind : '');
-  }
-  function showOut() {
-    outText.value = buildText();
+  function copyText(t) {
+    outText.value = t;
     out.hidden = false;
-  }
-  function copyOut() {
-    var t = outText.value || buildText();
-    outText.value = t; out.hidden = false;
     outText.select();
+    outText.setSelectionRange(0, t.length);
     var ok = false;
     try { ok = document.execCommand('copy'); } catch (e) {}
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).catch(function () {});
+      navigator.clipboard.writeText(t).then(function () {
+        status.textContent = '已复制！回到微信聊天框，粘贴发给作者就行。';
+        status.className = 'status ok';
+      }).catch(function () {
+        status.textContent = ok ? '已复制！回到微信聊天框，粘贴发给作者就行。' : '自动复制没成功：长按上面的文字，手动复制一下发我就行。';
+        status.className = 'status' + (ok ? ' ok' : '');
+      });
+    } else {
+      status.textContent = ok ? '已复制！回到微信聊天框，粘贴发给作者就行。' : '自动复制没成功：长按上面的文字，手动复制一下发我就行。';
+      status.className = 'status' + (ok ? ' ok' : '');
     }
-    setStatus(ok || navigator.clipboard ? '已复制，粘贴发给作者就行。' : '如果没复制上，长按上面的文字手动复制。', 'ok');
   }
-
-  $('f').addEventListener('submit', function (e) {
+  document.getElementById('f').addEventListener('submit', function (e) {
     e.preventDefault();
-    var text = buildText();
-    outText.value = text; out.hidden = false;
-    send.disabled = true;
-    setStatus('发送中…');
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 12000);
-    fetch(TOPIC, { method: 'POST', body: text, signal: ctrl.signal })
-      .then(function (res) {
-        clearTimeout(timer);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        setStatus('已提交，谢谢你！如果还想补充，也可以点上面复制后微信发我。', 'ok');
-      })
-      .catch(function () {
-        clearTimeout(timer);
-        setStatus('没发出去（可能网络不通）。别急，下面文字已经生成，复制后微信发我就行。', 'err');
-      })
-      .then(function () { send.disabled = false; });
+    copyText(buildText());
   });
-
-  $('copy').addEventListener('click', copyOut);
-  $('copy2').addEventListener('click', copyOut);
+  document.getElementById('copy2').addEventListener('click', function () {
+    copyText(outText.value || buildText());
+  });
 })();
 </script>
 </body>
