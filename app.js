@@ -2200,7 +2200,7 @@
           <button class="btn primary" data-fb-save data-testid="fb-save">保存这几句</button>
         </div>
         <h2 class="group-label">带走数据</h2>
-        <p class="v3-note" style="padding:0 16px">不含照片，只带文字和数字，一份通常几 KB。复制或下载后发给我（微信/邮件都行）。</p>
+        <p class="v3-note" style="padding:0 16px">不含照片，只带文字和数字，一份通常几 KB。复制或下载后发给我（微信 / QQ / 邮件等任意方式都行）。</p>
         <div class="fb-actions">
           <button class="btn primary" data-fb-copy data-testid="fb-copy">复制试用数据</button>
           <button class="btn tinted" data-fb-download data-testid="fb-download">下载 JSON</button>
