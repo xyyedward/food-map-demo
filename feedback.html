@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="data:,">
 <title>给我反馈 · 吃什么</title>
-<meta name="description" content="吃什么 · 试用反馈：20 秒，几个选项 + 想说的话。"> 
+<meta name="description" content="吃什么 · 试用反馈：20 秒，几个选项 + 想说的话。生成文字或文件后，用微信 / QQ / 邮件发回作者都行。"> 
 <style>
   :root { --bg:#f2f2f7; --card:#fff; --ink:#1c1c1e; --label2:#6c6c70; --label3:#8e8e93; --brand:#025394; --line:rgba(60,60,67,.1); --fill:#f2f2f7; }
   * { box-sizing: border-box; }
@@ -33,6 +33,7 @@
   .status.ok { color: #0a7a3d; }
   .out { margin-top: 10px; }
   .out textarea { min-height: 190px; font-size: 13px; line-height: 1.5; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .foot { margin-top: 18px; font-size: 12px; color: var(--label3); text-align: center; }
 </style>
 </head>
@@ -40,7 +41,7 @@
 <div class="wrap">
   <a class="back" href="guide.html">← 使用手册</a>
   <h1>用得怎么样？</h1>
-  <p class="sub">20 秒，几个选项 + 想说的话。填完点一下，把文字发我微信就行。</p>
+  <p class="sub">20 秒，几个选项 + 想说的话。填完点一下复制，或者下载反馈文件，用微信 / QQ / 邮件发回给我都行——不用加我微信。</p>
 
   <form id="f" novalidate>
     <section class="card">
@@ -99,18 +100,21 @@
 
     <section class="card">
       <h2>留个联系方式（可选）</h2>
-      <input type="text" id="q-contact" maxlength="50" placeholder="微信号 / 昵称都行，方便我多问两句">
+      <input type="text" id="q-contact" maxlength="50" placeholder="微信号 / QQ / 邮箱 / 昵称都行，方便我多问两句">
       <p class="hint">不想留可以不填。</p>
-      <button class="btn" type="submit" id="send">复制反馈，去微信发给作者</button>
-      <p class="status" id="status" role="status">填好后点上面的按钮，会自动复制一段文字；回到微信聊天框粘贴发送即可。</p>
+      <button class="btn" type="submit" id="send">生成并复制反馈</button>
+      <p class="status" id="status" role="status">填好后点上面的按钮，会自动复制一段文字；用微信 / QQ / 邮件，或直接发回你收到链接的那个聊天窗口都行。</p>
       <div class="out" id="out" hidden>
         <textarea id="out-text" readonly></textarea>
-        <button class="btn ghost" type="button" id="copy2">再复制一次</button>
+        <div class="btn-row">
+          <button class="btn ghost" type="button" id="copy2">再复制一次</button>
+          <button class="btn ghost" type="button" id="download">下载反馈文件</button>
+        </div>
       </div>
     </section>
   </form>
 
-  <p class="foot">这个页面不会上传你的内容：文字只在本机生成，由你复制后发给作者。</p>
+  <p class="foot">这个页面不会上传你的内容：文字只在本机生成，由你复制或下载后发给作者。</p>
 </div>
 <script>
 (function () {
@@ -148,15 +152,37 @@
     try { ok = document.execCommand('copy'); } catch (e) {}
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(t).then(function () {
-        status.textContent = '已复制！回到微信聊天框，粘贴发给作者就行。';
+        status.textContent = '已复制！用微信 / QQ / 邮件，或发回你收到链接的那个聊天窗口都行。';
         status.className = 'status ok';
       }).catch(function () {
-        status.textContent = ok ? '已复制！回到微信聊天框，粘贴发给作者就行。' : '自动复制没成功：长按上面的文字，手动复制一下发我就行。';
+        status.textContent = ok ? '已复制！用微信 / QQ / 邮件，或发回你收到链接的那个聊天窗口都行。' : '自动复制没成功：长按上面的文字，手动复制一下发我就行。';
         status.className = 'status' + (ok ? ' ok' : '');
       });
     } else {
-      status.textContent = ok ? '已复制！回到微信聊天框，粘贴发给作者就行。' : '自动复制没成功：长按上面的文字，手动复制一下发我就行。';
+      status.textContent = ok ? '已复制！用微信 / QQ / 邮件，或发回你收到链接的那个聊天窗口都行。' : '自动复制没成功：长按上面的文字，手动复制一下发我就行。';
       status.className = 'status' + (ok ? ' ok' : '');
+    }
+  }
+  function downloadFeedback() {
+    var t = outText.value || buildText();
+    outText.value = t;
+    out.hidden = false;
+    try {
+      var blob = new Blob([t], { type: 'text/plain;charset=utf-8' });
+      var d = new Date();
+      var p = function (n) { return String(n).padStart(2, '0'); };
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '吃什么-反馈-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      status.textContent = '反馈文件已下载。发回给我就行（微信 / QQ / 邮件 / 原聊天窗口都行）。';
+      status.className = 'status ok';
+    } catch (e) {
+      status.textContent = '下载没成功：可以手动复制上面的文字发我。';
+      status.className = 'status';
     }
   }
   document.getElementById('f').addEventListener('submit', function (e) {
@@ -166,6 +192,7 @@
   document.getElementById('copy2').addEventListener('click', function () {
     copyText(outText.value || buildText());
   });
+  document.getElementById('download').addEventListener('click', downloadFeedback);
 })();
 </script>
 </body>
