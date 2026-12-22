@@ -21,6 +21,7 @@
     rec: 'chiShenme.v3.rec',
     contexts: 'chiShenme.v3.contexts',
     feedback: 'chiShenme.v3.feedback',
+    area: 'chiShenme.v3.area',
   };
 
   /* ---------- 存储：localStorage 不可用（file:///配额满）时退回内存 ---------- */
@@ -88,14 +89,46 @@
   })();
 
   /* ---------- 数据索引 ---------- */
-  const stallsById = new Map(D.stalls.map((s) => [s.id, s]));
+  const stallsById = new Map();
+  (D.areas || []).forEach((a) => (a.stalls || []).forEach((s) => {
+    if (s && s.id) stallsById.set(s.id, s);
+  }));
+  (D.stalls || []).forEach((s) => stallsById.set(s.id, s));
   const dishByKey = new Map();
-  D.stalls.forEach((s) => s.dishes.forEach((d) => {
+  stallsById.forEach((s) => (s.dishes || []).forEach((d) => {
     dishByKey.set(`${s.id}|${d.name}`, {
       key: `${s.id}|${d.name}`, stallId: s.id, stall: s,
       name: d.name, rawPrice: d.price, price: numPrice(d.price),
     });
   }));
+
+  /* ---------- 区域（多食堂 / 楼层） ---------- */
+  const AREAS = (D.areas || []).map((a) => ({
+    ...a,
+    stalls: (a.stalls || []).map((x) => (typeof x === 'string' ? stallsById.get(x) : x)).filter(Boolean),
+    plan: a.plan || null,
+  }));
+  function areaFromQuery() {
+    const qp = new URLSearchParams(location.search);
+    return AREAS.find((a) => a.id === qp.get('area')) || null;
+  }
+  let areaId = (areaFromQuery() && areaFromQuery().id) || store.get(K.area, null) || (AREAS[0] && AREAS[0].id) || null;
+  if (!AREAS.some((a) => a.id === areaId)) areaId = AREAS[0] ? AREAS[0].id : null;
+  function curArea() {
+    return AREAS.find((a) => a.id === areaId) || AREAS[0] || { id: 'east1f', name: '东区食堂一楼', short: '东区一楼', stalls: D.stalls, plan: D.plan };
+  }
+  const areaStalls = () => curArea().stalls || [];
+  const allStalls = () => (AREAS.length ? AREAS.flatMap((a) => a.stalls) : D.stalls);
+  function areaOfStall(id) { return AREAS.find((a) => a.stalls.some((s) => s.id === id)) || curArea(); }
+  function setArea(id) {
+    if (!AREAS.some((a) => a.id === id)) return;
+    areaId = id; store.set(K.area, id);
+    selectedKey = null; homeExpanded = false; previewMode = false; previewSlot = null; selectedWant = '';
+    mapState = { k: 1, tx: 0, ty: 0 }; activeMapId = null; mineSel = null;
+    closeSheet();
+    toast(`已切到：${curArea().name}`);
+    render();
+  }
   /* 模式标签：protein / heavy / temp 从菜名+品类推导（与 PREDICTION-MODEL §3.6 一致） */
   function tagOf(c) {
     const n = c.n;
@@ -149,7 +182,7 @@
   }
   function isOpen(stall, d = nowDate()) {
     const segs = String(stall.hours || '').split('·').map((x) => x.trim()).filter(Boolean);
-    if (!segs.length) return false;
+    if (!segs.length) return true;
     const cur = minutesOf(d);
     return segs.some((seg) => {
       const parts = seg.split('–');
@@ -324,7 +357,11 @@
   }
 
   function candidateList() {
-    return [...candByKey.values()].map((c) => ({ ...c, dish: dishByKey.get(c.key) })).filter((c) => c.dish);
+    const ids = new Set(areaStalls().map((s) => s.id));
+    return [...candByKey.values()]
+      .filter((c) => ids.has(c.s))
+      .map((c) => ({ ...c, dish: dishByKey.get(c.key) }))
+      .filter((c) => c.dish);
   }
   function recContext() {
     const p = profile() || DEFAULT_PROFILE;
@@ -437,7 +474,7 @@
     const ln = lm ? (lm.items && lm.items[0] ? lm.items[0].name : '') : '';
     if (!ctx.hasHistory) {
       return role === 'main'
-        ? `第一次来，先看东区一楼的${ctx.slot}高分。`
+        ? `第一次来，先看${curArea().short}的${ctx.slot}高分。`
         : `第一次来，按${ctx.slot}评分和口味先挑一个。`;
     }
     if (role === 'main') {
@@ -478,7 +515,7 @@
     const d = ctx.d;
     const clock = clockText(d);
     const lastMain = lastMealMainKey();
-    const fresh = r && r.want === ctx.want && r.mode === ctx.mode && r.slot === ctx.slot
+    const fresh = r && r.area === areaId && r.want === ctx.want && r.mode === ctx.mode && r.slot === ctx.slot
       && r.clock === clock && r.lastMain === (lastMain || '') && r.date === dateKey(d)
       && !!r.preview === !!previewMode && r.main && candByKey.has(r.main)
       && (r.options || []).length === 3 && r.options.every((o) => candByKey.has(o.key));
@@ -494,6 +531,7 @@
       at: new Date().toISOString(),
       date: dateKey(ctx.d),
       clock: clockText(ctx.d),
+      area: areaId,
       slot: ctx.slot,
       want: ctx.want,
       mode: ctx.mode,
@@ -601,7 +639,9 @@
     return `${d.getMonth() + 1} 月 ${d.getDate()} 日`;
   }
   function photoOf(stall) {
-    return stall && stall.photo ? `${PHOTO}${stall.photo}.jpg` : null;
+    if (!stall) return null;
+    if (stall.photoUrl) return stall.photoUrl;
+    return stall.photo ? `${PHOTO}${stall.photo}.jpg` : null;
   }
   const mediaHTML = (stall, cls = '') => {
     const src = photoOf(stall);
@@ -666,7 +706,7 @@
     return `<span class="last-meal" data-testid="last-meal">上一餐：${dateText(lm.at)}${showStall ? ' · ' + esc(short) : ''}${main ? ' · ' + esc(main.name) : ''}</span>`;
   }
   function stallShortByName(name) {
-    const s = D.stalls.find((x) => x.name === name);
+    const s = allStalls().find((x) => x.name === name);
     return s ? s.short : name;
   }
   function modeChipHTML() {
@@ -683,7 +723,7 @@
         <div class="nav-large-row">
           <div>
             <h1>吃什么</h1>
-            <p class="sub">东区食堂一楼 · ${esc(slot)} · ${D.stalls.filter((s) => isOpen(s, d)).length} 家营业中</p>
+            <p class="sub"><button class="area-link" data-act="open-area" data-testid="area-btn" aria-haspopup="dialog">${esc(curArea().short)} ▾</button> · ${esc(slot)} · ${areaStalls().filter((s) => isOpen(s, d)).length} 家营业中</p>
           </div>
           <div class="head-right">
             ${modeChipHTML()}
@@ -777,7 +817,7 @@
     }
     const { r } = ensureRec();
     if (!r) {
-      return `${head}${contextBarHTML(ctx.want)}<main class="v3-main"><div class="empty">东区一楼这会儿没有符合条件的菜，先放宽一下口味设置，或者自己记一餐。</div></main>${tabbarHTML('home')}`;
+      return `${head}${contextBarHTML(ctx.want)}<main class="v3-main"><div class="empty">${esc(curArea().short)}这会儿没有可推荐的菜（这个区域的菜品还没打标，推荐只覆盖东区一楼）。去「地图」看看全部档口吧。</div></main>${tabbarHTML('home')}`;
     }
     if (!selectedKey) selectedKey = r.main;
     const cMain = candByKey.get(r.main);
@@ -823,7 +863,7 @@
       id: `meal-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}-${Math.floor(Math.random() * 900 + 100)}`,
       at: localISO(d),
       slot,
-      place: opts.place || '东区食堂一楼',
+      place: opts.place || curArea().name,
       with: opts.with || '',
       items,
       context: { want: opts.want || '' },
@@ -899,13 +939,18 @@
   }
   function recordDishFromPage(key) {
     const c = candByKey.get(key);
-    if (!c) return;
+    const dish = dishByKey.get(key);
+    if (!c && !dish) return;
     const ctx = recContext();
-    const item = itemOf(c);
+    const stall = dish ? stallsById.get(dish.stallId) : null;
+    const item = c ? itemOf(c) : {
+      dishKey: key, name: dish.name, stallId: dish.stallId,
+      stallName: stall ? stall.name : '', price: dish.price, cat: '', sd: '', mv: '', sp: '',
+    };
     const meal = makeMealFromItems([item], { source: 'eat-it', want: ctx.want || '', rec: { recId: '', role: '自己选的', accepted: false, shuffles: 0 } });
     saveMealReplace(meal);
-    logEvent('meal_recorded', { id: meal.id, slot: meal.slot, main: c.key, role: 'dish-page', mode: meal.mode });
-    toast(`记上了：${meal.slot}吃 ${c.n}`, [
+    logEvent('meal_recorded', { id: meal.id, slot: meal.slot, main: key, role: 'dish-page', mode: meal.mode });
+    toast(`记上了：${meal.slot}吃 ${item.name}`, [
       { act: 'toast-photo', label: '拍一张？' },
       { act: 'toast-edit', label: '改一下', arg: meal.id },
     ], 4200);
@@ -975,6 +1020,7 @@
       </button></li>`;
   }
   function mineMapHTML(list) {
+    if (!curArea().plan) return `<p class="page-sub">这个区域还没有平面图，先按列表看。</p><ul class="list">${list.map(mineRowHTML).join('')}</ul>`;
     const only = new Set(list.map((x) => x.key.split('|')[0]));
     const mine = {};
     list.forEach((x) => { mine[x.key] = { r: x.r || 3, at: x.at }; });
@@ -1114,9 +1160,9 @@
       ${navDetailHTML(stall.name)}
       <main>
         <div class="stall-hero">${mediaHTML(stall)}<span class="pill-open ${open ? '' : 'closed'}" style="left:10px;top:10px"><i></i>${open ? '营业中' : '已打烊'}</span></div>
-        <div class="page-head"><h1 data-testid="stall-name">${esc(stall.name)}</h1><p class="sub">${esc(stall.tag)} · ${esc(stall.hours)}</p></div>
+        <div class="page-head"><h1 data-testid="stall-name">${esc(stall.name)}</h1><p class="sub">${esc(stall.tag)} · ${stall.hours ? esc(stall.hours) : '营业时间待确认'}</p></div>
         <ul class="list" style="margin-top:14px">
-          <li><div class="row" style="cursor:default"><span class="row-main"><span class="title">位置</span><span class="sub">东区食堂一楼 · ${esc(stall.no)} 号窗口</span></span></div></li>
+          <li><div class="row" style="cursor:default"><span class="row-main"><span class="title">位置</span><span class="sub">${esc(areaOfStall(stall.id).name)} · ${esc(stall.no)} 号${esc(stall.unitLabel || '窗口')}</span></span></div></li>
         </ul>
         <h2 class="group-label">菜单（${stall.dishes.length}）</h2>
         <ul class="list">${rows || '<li class="empty">这家还没人录菜单。</li>'}</ul>
@@ -1176,6 +1222,7 @@
   }
   function rankHTML() {
     const all = candidateList().map((c) => ({ c, s: scoreOf(c.key) }));
+    if (!all.length) return `${navDetailHTML('菜品榜')}<div class="empty">${esc(curArea().short)}的菜品还没打标，排行榜目前只覆盖东区一楼。</div>`;
     const shown = all.filter((x) => x.s.n >= 2).sort((a, b) => b.s.bayes - a.s.bayes);
     const low = all.filter((x) => x.s.n < 2).sort((a, b) => b.s.n - a.s.n).slice(0, 6);
     const d = nowDate();
@@ -1205,12 +1252,22 @@
   }
   function mapHTML() {
     const d = nowDate();
-    const openCount = D.stalls.filter((s) => isOpen(s, d)).length;
+    const area = curArea();
+    const openCount = areaStalls().filter((s) => isOpen(s, d)).length;
+    const areaBtn = `<button class="area-link" data-act="open-area" data-testid="area-btn" aria-haspopup="dialog">${esc(area.short)} ▾</button>`;
+    if (!area.plan) {
+      return `
+        <header class="nav-large map-head"><div class="nav-large-row"><div><h1>地图</h1><p class="sub">${areaBtn} · ${openCount} 家营业中</p></div></div></header>
+        <div class="map-page">
+          <div class="map-stage no-plan"><p>这个区域还没有平面图<br><span>先看下面的档口列表，点进去看菜单和打分</span></p></div>
+          <section class="map-sheet" id="mapSheet"><div class="map-list">${mapListHTML()}</div></section>
+        </div>${tabbarHTML('map')}`;
+    }
     return `
-      <header class="nav-large map-head"><div class="nav-large-row"><div><h1>地图</h1><p class="sub">东区食堂一楼 · ${openCount} 家营业中</p></div></div></header>
+      <header class="nav-large map-head"><div class="nav-large-row"><div><h1>地图</h1><p class="sub">${areaBtn} · ${openCount} 家营业中</p></div></div></header>
       <div class="map-page">
         <div class="map-stage">
-          <svg viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="东区食堂一楼平面图"><g id="zoomG">${floorplanSVG()}</g></svg>
+          <svg viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(area.name)}平面图"><g id="zoomG">${floorplanSVG()}</g></svg>
           <div class="map-status"><span class="pill-open glass"><i></i>${openCount} 家营业中</span><span class="map-hint glass">点位颜色 = 加权分</span></div>
           <div class="map-controls"><button data-act="zoom" data-dir="1" aria-label="放大">+</button><button data-act="zoom" data-dir="-1" aria-label="缩小">−</button></div>
           <div class="map-tip" id="mapTip" hidden></div>
@@ -1224,15 +1281,16 @@
   }
   function mapListHTML() {
     const d = nowDate();
-    const rows = D.stalls.map((s) => {
+    const rows = areaStalls().map((s) => {
       const best = bestScoreOfStall(s.id);
       const open = isOpen(s, d);
-      return `<li><button class="row" data-go="#/stall/${s.id}"><span class="row-main"><span class="title">${esc(s.short)}</span><span class="sub">${s.no} 号窗口 · ${esc(s.tag)} · ${open ? '营业中' : '已打烊'}</span></span><span class="right">${best ? scorePill(best) : '<span class="pill-score pill-muted">评价不足</span>'}</span><svg class="chevron" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5-5 5"/></svg></button></li>`;
+      return `<li><button class="row" data-go="#/stall/${s.id}"><span class="row-main"><span class="title">${esc(s.short)}</span><span class="sub">${s.no} 号${esc(s.unitLabel || '窗口')} · ${esc(s.tag)} · ${open ? '营业中' : '已打烊'}</span></span><span class="right">${best ? scorePill(best) : '<span class="pill-score pill-muted">评价不足</span>'}</span><svg class="chevron" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5-5 5"/></svg></button></li>`;
     }).join('');
-    return `<h2 class="group-label">全部档口（${D.stalls.length}）</h2><ul class="list">${rows}</ul>`;
+    return `<h2 class="group-label">全部档口（${areaStalls().length}）</h2><ul class="list">${rows}</ul>`;
   }
   function floorplanSVG(opts = null) {
-    const P = D.plan;
+    const P = curArea().plan || D.plan;
+    if (!P) return '';
     const only = opts && opts.only;
     const mine = (opts && opts.mine) || {};
     const sel = opts && opts.sel;
@@ -1296,7 +1354,7 @@
     return '#c9d4dd';
   }
   function mapCardsHTML() {
-    return D.stalls.map((s) => {
+    return areaStalls().map((s) => {
       const best = bestScoreOfStall(s.id);
       const open = isOpen(s);
       return `<button class="stall-card" data-highlight="${s.id}">${mediaHTML(s, 'thumb')}<span style="min-width:0;flex:1"><b>${esc(s.short)}</b><small>${open ? '营业中' : '已打烊'}${best ? ` · ${one(best.bayes)} / 4` : ' · 评价不足'}</small></span></button>`;
@@ -1389,10 +1447,25 @@
     renderMealSheet();
   }
   function msMeal() { return mealSheet ? meals().find((m) => m.id === mealSheet.id) : null; }
+  function itemFromAny(key) {
+    const c = candByKey.get(key);
+    if (c) return itemOf(c);
+    const d = dishByKey.get(key);
+    if (!d) return null;
+    const st = stallsById.get(d.stallId);
+    return { dishKey: key, name: d.name, stallId: d.stallId, stallName: st ? st.name : '', price: d.rawPrice, cat: '', sd: '', mv: '', sp: '' };
+  }
   function searchDishes(q) {
     const qq = String(q || '').trim();
     if (!qq) return [];
-    return candidateList().filter((c) => c.n.includes(qq)).slice(0, 6);
+    const candKeys = new Set(candidateList().map((c) => c.key));
+    const out = [];
+    areaStalls().forEach((st) => (st.dishes || []).forEach((d) => {
+      if (!d.name.includes(qq)) return;
+      const key = `${st.id}|${d.name}`;
+      out.push({ key, n: d.name, s: st.id, price: d.price, priceLabel: priceText(d.price), cand: candKeys.has(key) });
+    }));
+    return out.sort((a, b) => (b.cand ? 1 : 0) - (a.cand ? 1 : 0)).slice(0, 6);
   }
   function renderMealSheet() {
     const m = msMeal();
@@ -1402,10 +1475,10 @@
     const dishRows = items.map((it, i) => `
       <li class="ms-item">
         <span class="ms-item-main"><b>${esc(it.name || '未命名')}</b>${it.custom ? ' <span class="pill-custom">库外菜 · 待收录</span>' : ''}
-          <span class="sub">${esc(it.stallName || '')}${it.price ? ` · ¥${it.price}` : ''}</span></span>
+          <span class="sub">${esc(it.stallName || '')}${it.price ? ` · ${priceText(it.price)}` : ''}</span></span>
         ${items.length > 1 ? `<button class="mini-btn" data-ms-rm="${i}" aria-label="删除这一样">✕</button>` : ''}
       </li>`).join('');
-    const results = searchDishes(ms.query).map((c) => `<button class="ms-result" data-ms-pick="${esc(c.key)}" data-ms-mode="${ms.mode}">${esc(c.n)} <small>${esc(stallLabel(stallsById.get(c.s), c.n))} · ¥${c.price}</small></button>`).join('');
+    const results = searchDishes(ms.query).map((c) => `<button class="ms-result" data-ms-pick="${esc(c.key)}" data-ms-mode="${ms.mode}">${esc(c.n)} <small>${esc(stallLabel(stallsById.get(c.s), c.n))} · ${esc(c.priceLabel)}</small></button>`).join('');
     const noResult = ms.query && !results.length;
     const customForm = ms.custom ? `
       <div class="ms-custom">
@@ -1498,14 +1571,14 @@
   /* ================= 页面：记一餐 ================= */
   let recordState = null;
   function newRecordState() {
-    return { slot: currentSlot(), items: [], query: '', note: '', place: '东区食堂一楼', who: '', custom: false, customPhoto: null, photo: null, tier: 0 };
+    return { slot: currentSlot(), items: [], query: '', note: '', place: curArea().name, who: '', custom: false, customPhoto: null, photo: null, tier: 0 };
   }
   function recordHTML() {
     if (!recordState) recordState = newRecordState();
     const rs = recordState;
-    const results = searchDishes(rs.query).slice(0, 5).map((c) => `<button class="ms-result" data-rec-add="${esc(c.key)}">${esc(c.n)} <small>${esc(stallLabel(stallsById.get(c.s), c.n))} · ¥${c.price}</small></button>`).join('');
+    const results = searchDishes(rs.query).slice(0, 5).map((c) => `<button class="ms-result" data-rec-add="${esc(c.key)}">${esc(c.n)} <small>${esc(stallLabel(stallsById.get(c.s), c.n))} · ${esc(c.priceLabel)}</small></button>`).join('');
     const noRes = rs.query && !results.length;
-    const items = rs.items.map((it, i) => `<li class="ms-item"><span class="ms-item-main"><b>${esc(it.name)}</b>${it.custom ? ' <span class="pill-custom">待收录</span>' : ''}<span class="sub">${esc(it.stallName || '')}${it.price ? ` · ¥${it.price}` : ''}</span></span><button class="mini-btn" data-rec-rm="${i}" aria-label="删除">✕</button></li>`).join('');
+    const items = rs.items.map((it, i) => `<li class="ms-item"><span class="ms-item-main"><b>${esc(it.name)}</b>${it.custom ? ' <span class="pill-custom">待收录</span>' : ''}<span class="sub">${esc(it.stallName || '')}${it.price ? ` · ${priceText(it.price)}` : ''}</span></span><button class="mini-btn" data-rec-rm="${i}" aria-label="删除">✕</button></li>`).join('');
     return `
       ${navDetailHTML('记一餐', '#/home')}
       <main data-testid="record-page">
@@ -1646,6 +1719,8 @@
       if (a === 'shuffle') { if (shuffleRec()) { render(); } else toast('暂时没有可换的菜了'); return; }
       if (a === 'reopen-rec') { homeExpanded = true; selectedKey = null; makeRec({ ...recContext(), want: '' }, {}); render(); return; }
       if (a === 'open-mode') { openModeSheet(); return; }
+      if (a === 'open-area') { openAreaSheet(); return; }
+      if (a === 'pick-area') { setArea(act.dataset.area); return; }
       if (a === 'preview-next') { previewMode = true; previewSlot = nextWindow(nowDate()).slot; selectedKey = null; makeRec(recContext(), {}); render(); return; }
       if (a === 'exit-preview') { previewMode = false; previewSlot = null; selectedKey = null; makeRec(recContext(), {}); render(); return; }
       if (a === 'save-profile') {
@@ -1699,10 +1774,13 @@
       }
       const pickDish = e.target.closest('[data-ms-pick]');
       if (pickDish) {
-        const c = candByKey.get(pickDish.dataset.msPick); if (!c) return;
+        const pk = pickDish.dataset.msPick;
+        const c = candByKey.get(pk);
+        const item = c ? itemOf(c) : itemFromAny(pk);
+        if (!item) return;
         const items = (m.items || []).slice();
-        if (pickDish.dataset.msMode === 'other') items[0] = itemOf(c);
-        else { if (items.length >= 3) { toast('最多 3 样'); return; } if (items.some((x) => x.dishKey === c.key)) { toast('已经有这一样了'); return; } items.push(itemOf(c)); }
+        if (pickDish.dataset.msMode === 'other') items[0] = item;
+        else { if (items.length >= 3) { toast('最多 3 样'); return; } if (items.some((x) => x.dishKey === pk)) { toast('已经有这一样了'); return; } items.push(item); }
         updateMeal(m.id, { items }); logEvent('meal_edited', { id: m.id, field: 'items' });
         mealSheet.query = ''; renderMealSheet(); render(); return;
       }
@@ -1768,7 +1846,7 @@
       const rm = e.target.closest('[data-rec-rm]');
       if (rm) { rs.items.splice(Number(rm.dataset.recRm), 1); render(); return; }
       const add = e.target.closest('[data-rec-add]');
-      if (add) { const c = candByKey.get(add.dataset.recAdd); if (c) { addRecordItem(itemOf(c)); rs.query = ''; render(); } return; }
+      if (add) { const pk = add.dataset.recAdd; const c = candByKey.get(pk); const it = c ? itemOf(c) : itemFromAny(pk); if (it) { addRecordItem(it); rs.query = ''; render(); } return; }
       const who = e.target.closest('[data-rec-who]');
       if (who) { rs.who = rs.who === who.dataset.recWho ? '' : who.dataset.recWho; render(); return; }
       const cTier = e.target.closest('[data-rec-tier]');
@@ -1866,6 +1944,31 @@
     } catch { toast('图太大，换一张'); }
     e.target.value = '';
   });
+
+  /* 区域切换 sheet */
+  function openAreaSheet() {
+    const rows = AREAS.map((a) => {
+      const stalls = a.stalls || [];
+      const openCount = stalls.filter((s) => isOpen(s)).length;
+      const on = a.id === areaId;
+      return `
+        <button class="row area-row${on ? ' on' : ''}" data-act="pick-area" data-area="${esc(a.id)}" data-testid="area-opt-${esc(a.id)}">
+          <span class="row-main"><span class="title">${esc(a.name)}${on ? ' · 当前' : ''}</span><span class="sub">${stalls.length} 家档口 · ${openCount} 家营业中</span></span>
+          ${on ? '<span class="right"><span class="check">✓</span></span>' : '<svg class="chevron" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 1l5 5-5 5"/></svg>'}
+        </button>`;
+    }).join('');
+    SHEET.innerHTML = `
+      <div class="mask" data-close></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-label="选择区域" data-testid="area-sheet">
+        <div class="handle"></div>
+        <h2>选区域</h2>
+        <p class="sheet-sub">菜单、地图、档口按当前区域显示；推荐算法目前只覆盖东区一楼。</p>
+        <ul class="list area-list">${rows}</ul>
+        <button class="btn ghost" data-close>关闭</button>
+      </section>`;
+    SHEET.querySelector('.mask').classList.add('open');
+    requestAnimationFrame(() => SHEET.querySelector('.sheet')?.classList.add('open'));
+  }
 
   /* 模式切换 sheet */
   function openModeSheet() {
@@ -2188,5 +2291,5 @@
   }
   window.addEventListener('hashchange', render);
   render();
-  window.__foodmap = { route: () => location.hash, scoreOf, userRatings, candidates: () => [...candByKey.values()], meals: () => meals(), lastMeal: () => lastMeal() };
+  window.__foodmap = { route: () => location.hash, scoreOf, userRatings, candidates: () => [...candByKey.values()], meals: () => meals(), lastMeal: () => lastMeal(), area: () => curArea().id, setArea };
 })();

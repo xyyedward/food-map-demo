@@ -699,3 +699,12 @@ textarea.input { min-height: 72px; resize: none; }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
+
+/* ---------- 区域切换（v4 多区域） ---------- */
+.area-link { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: var(--brand-600); font-weight: 600; cursor: pointer; }
+.area-row { width: 100%; }
+.area-row.on .title { color: var(--brand-600); }
+.area-row .check { color: var(--brand-600); font-size: 17px; font-weight: 700; }
+.area-list { margin-top: 4px; }
+.map-stage.no-plan { display: flex; align-items: center; justify-content: center; text-align: center; color: var(--label-2); font-size: 15px; line-height: 1.7; padding: 24px; }
+.map-stage.no-plan span { font-size: 13px; color: var(--label-3); }
