@@ -6,10 +6,10 @@
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#f2f2f7">
 <title>吃什么 · 使用手册</title>
-<meta name="description" content="下一餐吃什么，让上一餐告诉你。「吃什么」校园美食地图使用手册：东区食堂一楼 20 个档口、187 道菜，记录每一餐，越用越懂你。">
+<meta name="description" content="下一餐吃什么，让上一餐告诉你。「吃什么」校园美食地图使用手册：东区食堂一楼、西区食堂一楼、西区食堂二楼、中区·求实苑，97 个档口、2077 道菜，记录每一餐，越用越懂你。">
 <meta property="og:title" content="吃什么 · 使用手册">
 <meta property="og:description" content="下一餐吃什么，让上一餐告诉你。30 秒上手，帮我试两天。">
-<meta property="og:image" content="https://cdn.jsdmirror.com/gh/xyyedward/food-map-demo@main/guide-assets/home.png">
+<meta property="og:image" content="https://xyyedward.github.io/food-map-demo/guide-assets/home.png?v=4">
 <meta property="og:type" content="website">
 <style>
   :root {
@@ -62,7 +62,7 @@
   dt { margin-top: 14px; font-weight: 600; font-size: 16px; }
   dt:first-child { margin-top: 0; }
   dd { margin: 3px 0 0; color: var(--label2); font-size: 15px; }
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 0; }
   .fact { background: var(--fill); border-radius: 12px; padding: 10px 8px; text-align: center; }
   .fact b { display: block; font-size: 20px; color: var(--brand); }
   .fact span { font-size: 12px; color: var(--label2); }
@@ -97,7 +97,7 @@
     </div>
     <p class="tiny">手机浏览器打开最好；首次进入约 1~2 秒加载门头照。建议用同一个浏览器、不要开无痕模式。</p>
     <div class="shot-wrap">
-      <img class="shot" src="https://cdn.jsdmirror.com/gh/xyyedward/food-map-demo@main/guide-assets/home.png" alt="吃什么首页" onerror="this.style.display='none'">
+      <img class="shot" src="guide-assets/home.png?v=4" alt="吃什么首页" onerror="this.style.display='none'">
       <p class="shot-cap">首页：一张主推 + 三个备选</p>
     </div>
   </header>
@@ -106,18 +106,20 @@
     <section class="card">
       <h2>它是什么</h2>
       <p>打开就回答一个问题：<b>这一顿吃什么？</b></p>
-      <p class="muted">它不让你先翻 20 个档口、187 道菜，而是直接给一张主推卡和三个不同理由的备选；你可以点“就吃它”，也可以换一批。你每记录一餐，它就多了解你一分。</p>
+      <p class="muted">它不让你先翻 97 个档口、2077 道菜，而是直接给一张主推卡和三个不同理由的备选；你可以点“就吃它”，也可以换一批。你每记录一餐，它就多了解你一分。</p>
       <div class="facts">
-        <div class="fact"><b>20</b><span>个档口</span></div>
-        <div class="fact"><b>187</b><span>道菜</span></div>
+        <div class="fact"><b>97</b><span>个档口</span></div>
+        <div class="fact"><b>2077</b><span>道菜</span></div>
+        <div class="fact"><b>4</b><span>个区域</span></div>
         <div class="fact"><b>2 天</b><span>试试看</span></div>
       </div>
+      <p class="muted">现在能逛：东区食堂一楼、西区食堂一楼、西区食堂二楼、中区 · 求实苑。推荐目前只在东区食堂一楼生效；其他区域可以查菜单、看档口、记一餐、读排行榜，等菜单打标补齐后再开放推荐。</p>
     </section>
 
     <section class="card">
       <h2>30 秒上手</h2>
       <ol class="steps">
-        <li><b>先选 3 样口味</b><span>辣度、主食、预算——30 秒，其他都可以跳过。</span></li>
+        <li><b>先选 3 样口味</b><span>辣度、主食、预算——30 秒，其他都可以跳过。想换食堂？点首页页头“东区食堂一楼 ▾”，可以切到西区一楼 / 二楼 / 求实苑。</span></li>
         <li><b>到饭点，看一眼首页</b><span>不想吃主推就点“换一批”，或从下面三张卡片（稳妥 / 换口味 / 清淡点）里挑一个。</span></li>
         <li><b>决定了就点“就吃它”</b><span>这一餐会自动记下来。点了别的店、或者吃了食堂以外的，也没关系，点“都不想吃，直接记一餐”。</span></li>
         <li><b>吃完说一句“准 / 不准”</b><span>想换菜、加张照片、写一句话，点“改一下”；记录都在“我的”里。</span></li>
@@ -127,6 +129,8 @@
     <section class="card">
       <h2>界面里都有什么</h2>
       <dl>
+        <dt>区域切换（页头）</dt>
+        <dd>点“东区食堂一楼 ▾”可以在 东区食堂一楼 / 西区食堂一楼 / 西区食堂二楼 / 中区 · 求实苑 之间切换；菜单、地图、档口、记录都跟着当前区域走。</dd>
         <dt>今天推荐</dt>
         <dd>今天的主推：一份带分数的菜，下面写着为什么推它（比如“上一顿吃了热干面，这顿换个小吃”）。</dd>
         <dt>换一批</dt>
@@ -138,9 +142,9 @@
         <dt>我的（我的地图）</dt>
         <dd>本周小结（记了几顿、花了多少、常吃 Top3）、按时间 / 按地区看、列表 / 地图两种视图、口味设置、试用反馈与导出。</dd>
         <dt>排行榜</dt>
-        <dd>按菜品排名，至少 2 条评价才上榜。是新学长的“避雷/安利榜”，不是档口榜。</dd>
+        <dd>按菜品排名，至少 2 条评价才上榜。是新学长的“避雷/安利榜”，不是档口榜。目前评价样例都在东区一楼。</dd>
         <dt>地图</dt>
-        <dd>东区食堂一楼 20 个档口点位，点卡片高亮点位；往下拉可看全部档口。</dd>
+        <dd>有平面图的区域会显示档口点位，点卡片高亮点位；往下拉可看全部档口。目前东区一楼有平面图，西区一二楼与求实苑先显示档口列表，完整平面图在画。</dd>
       </dl>
     </section>
 
@@ -155,7 +159,7 @@
       <h2>帮我试用 2 天</h2>
       <p>试 3～5 顿（尽量覆盖午饭 + 晚饭 + 第二天午饭）：</p>
       <p class="muted">① 饭点前打开看一眼；② 跟着推荐点“就吃它”，或用“换一批”；③ 吃完点“准 / 不准”；④ 最后到“我的 → 试用反馈与导出”，把数据复制/下载发给我。</p>
-      <p><b>有想法？</b>任何时候点下面的反馈，20 秒写完，点一下复制、回微信粘贴发我；或者直接把导出数据发我微信。</p>
+      <p><b>有想法？</b>随时点下面的反馈，20 秒写完；点“生成并复制反馈”，把文字发回给我——微信、QQ、邮件，或直接发回给你链接的那个聊天窗口都行；也可以点“下载反馈文件”发文件。不用加我微信。</p>
       <a class="btn wide" href="feedback.html" style="margin-top:12px">去填反馈（20 秒）</a>
     </section>
 
@@ -163,9 +167,12 @@
       <h2>常见问题</h2>
       <details><summary>换手机 / 清缓存会怎样？</summary><p>记录只在当前浏览器里，不会自动同步。换设备、清缓存或开无痕模式后，之前的记录会看不到，需要重新开始。</p></details>
       <details><summary>为什么有时候图片慢？</summary><p>门头照在第一次打开时加载，约 1~2 秒；之后会被浏览器缓存。入口页很小，没加载完也先能看文字。</p></details>
+      <details><summary>为什么有的区域没有推荐？</summary><p>推荐要给每道菜打口味标签，目前只给东区一楼的菜打了标；其他区域先能查菜单、看档口、记一餐、读排行榜，打标补齐后会开放推荐。</p></details>
+      <details><summary>切换区域会丢记录吗？</summary><p>不会。口味、餐记录、评价都存在同一个浏览器里，切区域只是换当前显示的数据，切回来还在。记录要按区域看，记得先切到对应区域。</p></details>
       <details><summary>食堂以外的菜能记吗？</summary><p>可以。在“记一餐”里手填菜名，标记为“待收录”，之后会进入菜品库。</p></details>
-      <details><summary>我的数据会被上传吗？</summary><p>逛和记录都只在你的浏览器里，不上传。反馈页也只在你手机上生成一段文字、不发送任何东西；只有你自己复制并发给作者时，作者才会看到（导出数据同理）。</p></details>
-      <details><summary>这是正式版吗？</summary><p>不是，是试用版。当前只有东区食堂一楼的数据；回忆册、换校区、全数据库还记得更久等，后面再长出来。</p></details>
+      <details><summary>我的数据会被上传吗？</summary><p>逛和记录都只在你的浏览器里，不上传。反馈页也只在你手机上生成文字，不发送任何东西；只有你自己复制或下载后发给作者时，作者才会看到（导出数据同理）。</p></details>
+      <details><summary>怎么把反馈发给作者？</summary><p>反馈页生成文字或文件后，用微信、QQ、邮件，或者直接发回给你链接的那个聊天窗口都行；页面本身不自动上传。</p></details>
+      <details><summary>这是正式版吗？</summary><p>不是，是试用版。当前已接入 4 个区域（东区一楼、西区一二楼、中区·求实苑），97 个档口 2077 道菜；中区其他苑、东区二楼和更多平面图还在补，回忆册等后面再长出来。</p></details>
     </section>
 
     <div class="final">
@@ -174,7 +181,7 @@
     </div>
   </main>
 
-  <footer>吃什么 · 校园美食地图 v3 试用版 · 2026-12 · 东区食堂一楼</footer>
+  <footer>吃什么 · 校园美食地图 v4 试用版 · 2026-12 · 东区一楼 / 西区一二楼 / 中区·求实苑</footer>
 </div>
 </body>
 </html>
